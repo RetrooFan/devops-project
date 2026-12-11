@@ -20,10 +20,13 @@ jobs:
       AWS_REGION: eu-central-1
 
     steps:
-      - name: Show vars.ENVIRONMENT
-        run: echo ${{ vars.ENVIRONMENT }}
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      - uses: actions/checkout@v5
+      - name: Show config
+        uses: ./.github/actions/show-config
+        with:
+          ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
 
       - name: Read package version
         run: |

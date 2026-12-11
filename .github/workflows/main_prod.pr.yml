@@ -17,10 +17,13 @@ jobs:
         node-version: [24.x, 26.x]
 
     steps:
-      - name: Show vars.ENVIRONMENT
-        run: echo ${{ vars.ENVIRONMENT }}
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      - uses: actions/checkout@v5
+      - name: Show config
+        uses: ./.github/actions/show-config
+        with:
+          ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
 
       - name: Use Node.js ${{ matrix.node-version }}
         uses: actions/setup-node@v5
