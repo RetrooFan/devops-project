@@ -2,27 +2,31 @@ name: Build and Push to AWS ECR
 
 on:
   push:
-    branches: [main, prod]
+    branches: [main, main-prod, prod]
 
 permissions:
   id-token: write
   contents: read
 
 jobs:
+  setup:
+    uses: ./.github/workflows/setup.yml
+
   build-and-push:
+    needs: setup
     runs-on: ubuntu-latest
-    environment: >-
-      ${{ ((github.event_name == 'pull_request' && github.base_ref == 'prod') ||
-          (github.event_name == 'push' && github.ref_name == 'prod')) &&
-          'prod' || 'staging' }}
+    environment: ${{ needs.setup.outputs.ENV_NAME }}
     env:
       AWS_REGION: eu-central-1
 
     steps:
-      - name: Show vars.ENVIRONMENT
-        run: echo ${{ vars.ENVIRONMENT }}
+      - name: Checkout
+        uses: actions/checkout@v5
 
-      - uses: actions/checkout@v5
+      - name: Show config
+        uses: ./.github/actions/show-config
+        with:
+          ENV_NAME: ${{ needs.setup.outputs.ENV_NAME }}
 
       - name: Read package version
         run: |
@@ -33,7 +37,7 @@ jobs:
         uses: aws-actions/configure-aws-credentials@v6
         with:
           aws-region: ${{ env.AWS_REGION }}
-          role-to-assume: ${{ secrets.AWS_ROLE_TO_ASSUME }}
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
 
       - name: Login to Amazon ECR
         id: login-ecr
