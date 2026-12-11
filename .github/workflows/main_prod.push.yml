@@ -2,19 +2,32 @@ name: Build and Push to AWS ECR
 
 on:
   push:
-    branches: [main, prod]
+    branches: [main, main-prod, prod]
 
 permissions:
   id-token: write
   contents: read
 
 jobs:
-  build-and-push:
+  setup:
     runs-on: ubuntu-latest
-    environment: >-
-      ${{ ((github.event_name == 'pull_request' && github.base_ref == 'prod') ||
-          (github.event_name == 'push' && github.ref_name == 'prod')) &&
-          'prod' || 'staging' }}
+    outputs:
+      ENV_NAME: ${{ steps.set-ENV_NAME.outputs.ENV_NAME }}
+    steps:
+      - id: set-ENV_NAME
+        run: |
+          if [[ ("${{ github.event_name }}" == "pull_request" && "${{ github.base_ref }}" == "prod") ||
+                ("${{ github.event_name }}" == "push"         && "${{ github.ref_name }}" == "prod") ||
+                 "${{ github.base_ref }}" == 'main-prod'      || "${{ github.ref_name }}" == "main-prod" ]]; then
+            echo "ENV_NAME=prod" >> "$GITHUB_OUTPUT"
+          else
+            echo "ENV_NAME=staging" >> "$GITHUB_OUTPUT"
+          fi
+
+  build-and-push:
+    needs: setup
+    runs-on: ubuntu-latest
+    environment: ${{ needs.setup.outputs.ENV_NAME }}
     env:
       AWS_REGION: eu-central-1
 
