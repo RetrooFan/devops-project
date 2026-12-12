@@ -38,3 +38,7 @@ jobs:
       - run: npm run format
 
       - run: npm test
+
+  status:
+    needs: [setup, pre-build]
+    uses: retroofan/devops-project-cicd/.github/workflows/status.yml@main
